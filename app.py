@@ -1,5 +1,11 @@
 # import the Flask class , render template, and request
 from flask import Flask, render_template, request, Response
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+import sqlite3
+from data_storage import CSV_PATH, DB_PATH, import_county_data
+from datetime import datetime
 
 # import from analysis
 from analysis import (MEASURES, get_states, get_state_data, get_counties, summary_stats, county_summary,
@@ -11,6 +17,80 @@ from visualizations import (make_histogram, make_county_bar_chart, make_scatter_
 
 # create a Flask object called app
 app = Flask(__name__)
+
+Path(app.root_path, "static", "charts").mkdir(parents=True, exist_ok=True)
+
+@app.route("/", methods=["GET", "POST"])
+def data_page():
+    message = None
+
+    if request.method == "POST":
+        url = "https://data.cdc.gov/api/views/i46a-9kgh/rows.csv?accessType=DOWNLOAD"
+        csv_path = Path(app.root_path) / "data" / "Places_County_Data.csv"
+
+        try:
+            with urlopen(url, timeout=30) as response:
+                csv_data = response.read()
+                if response.headers.get_content_type() != "text/csv" or not csv_data:
+                    raise ValueError("Expected a CSV from the CDC.")
+
+            csv_path.parent.mkdir(parents=True, exist_ok=True)
+            temp_path = csv_path.with_suffix(".tmp")
+            temp_path.write_bytes(csv_data)
+            temp_path.replace(csv_path)
+            count = import_county_data()
+            message = f"CDC data downloaded. Saved {count:,} counties to SQLite."
+        except (OSError, ValueError, KeyError, sqlite3.Error) as error:
+            app.logger.warning("CDC data update failed: %s", error)
+            message = "Could not complete the CDC data update. Check the terminal for details."
+
+    saved_count = None
+    states = []
+    counties = []
+    selected_state = request.args.get("state", "")
+
+    if DB_PATH.is_file():
+        connection = sqlite3.connect(DB_PATH)
+        connection.row_factory = sqlite3.Row
+        try:
+            saved_count = connection.execute(
+                "SELECT COUNT(*) FROM counties"
+            ).fetchone()[0]
+
+            states = [
+                row["state"]
+                for row in connection.execute(
+                    "SELECT DISTINCT state FROM counties ORDER BY state"
+                )
+            ]
+
+            if selected_state in states:
+                counties = connection.execute(
+                    """
+                    SELECT county_name, county_fips, population
+                    FROM counties
+                    WHERE state = ?
+                    ORDER BY county_name
+                    """,
+                    (selected_state,),
+                ).fetchall()
+        finally:
+            connection.close()
+    last_downloaded = None
+    if CSV_PATH.is_file():
+        last_downloaded = datetime.fromtimestamp(
+            CSV_PATH.stat().st_mtime
+        ).strftime("%b %d, %Y at %I:%M %p")
+
+    return render_template(
+        "index.html",
+        message=message,
+        saved_count=saved_count,
+        last_downloaded=last_downloaded,
+        states=states,
+        selected_state=selected_state,
+        counties=counties,
+    )
 
 # define a route to the analysis page
 @app.route('/analysis', methods=['GET'])
