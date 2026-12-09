@@ -17,11 +17,23 @@ Author 2: Ramjot Dhillon (Data analysis and visualization)
 
 Project Description:
 
-Our project will use the CDC PLACES county dataset to compare health estimates across counties. We will focus on obesity, diabetes, and physical inactivity. Users will be able to choose a state and health measure and see county results on a website. The program will download the data, save cleaned records in a local database, and create charts. We will explain missing values and avoid treating county comparisons as proof of cause and effect.
+Our project will use the CDC PLACES county dataset to compare health estimates across counties. We will focus on five measures: obesity, diabetes, physical inactivity, depression, and short sleep. Users will be able to choose a state and health measure, and the website shows how that county compares to the rest of its state. The program will download the data from the CDC, saves it ina local SQLite database, and creates charts. We will explain missing values and avoid treating county comparisons as proof of cause and effect.
 
+## How to Run
+1. Clone the repository:
+```bash
+git clone https://github.com/rdh110/CS122_Project.git
+cd CS122_Project
+```
 
+2. Install the required packages:
+    `pip install -r requirements.txt`
+3. Start the app: `python app.py`
+4. Open the link shown in the terminal
+5. On the **Data Page**, click **Download CDC Data**. The data is not included in the repository, so this is needed once before the Analysis Page can work.
+6. Click **Go to the Analysis Page**, choose a state, county, health measure, and estimate type. Then, click **Submit** to view analysis results. Click **Reset** to clear your selections. 
 
-Project Outline/Plan
+## Project Outline/Plan
 
 - Download the county CSV from the CDC website.
 - Check the columns, county IDs, and missing values.
@@ -33,7 +45,7 @@ Project Outline/Plan
 
 
 
-Interface Plan
+## Interface Plan
 
 We plan to make a two page Flask website. I will build the Data page so users can download the CSV, see when it was last downloaded, and browse county records. Ramjot will build the Analysis page so users can choose measures, see summaries, and make charts. We will connect both pages to the same SQLite database.
 
@@ -41,7 +53,7 @@ The website will have at least ten controls: a Download Data button, a Reload Sa
 
 
 
-Data Collection and Storage Plan (Author 1: Huu Tinh Nguyen)
+## Data Collection and Storage Plan (Author 1: Huu Tinh Nguyen)
 
 I will make the program download the county CSV from the public CDC PLACES dataset at https://data.cdc.gov/d/i46a-9kgh. I will keep a copy of the original download and record the source and date. I will use the supplied CSV to test the import first.
 
@@ -52,7 +64,7 @@ I plan to use Python's sqlite3 library. One table will store county names, state
 
 
 
-Data Analysis and Visualization Plan (Author 2: Ramjot Dhillon)
+## Data Analysis and Visualization Plan (Author 2: Ramjot Dhillon)
 
 I will focus on obesity, diabetes, and physical inactivity, and all statistics and charts will only include counties in the selected state. For a selected state and measure, I plan to calculate the number of counties with data, the number with missing values, and the mean, median, lowest, and highest available estimates. I will label county averages clearly because they are not the same as an official state estimate.
 
