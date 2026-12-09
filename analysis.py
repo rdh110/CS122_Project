@@ -1,5 +1,7 @@
 import numpy as np
 import pandas as pd
+import sqlite3
+from data_storage import DB_PATH
 from scipy.stats import pearsonr
 from itertools import combinations
 
@@ -16,16 +18,34 @@ MEASURES = {
 }
 
 def get_state_data(state):
-    # read in the data to a dataframe
-    df = pd.read_csv(DATA_PATH, thousands=",",
-                    dtype={"CountyFIPS":str})
-    # subset the dataframe to the selected state
-    state_df = df[df["StateAbbr"] == state]
-    return state_df
+    # get the state's counties and estimates from the database
+    connection = sqlite3.connect(DB_PATH)
+    df = pd.read_sql_query("""
+    SELECT c.state AS StateAbbr, c.county_name AS CountyName,
+           c.county_fips AS CountyFIPS, c.population AS TotalPopulation,
+           e.measure, e.estimate_type, e.prevalence
+    FROM counties c JOIN estimates e ON c.county_fips = e.county_fips
+    WHERE c.state = ?
+    """, connection, params=(state,))
+    connection.close()
+
+    # one county per row with measures as columns
+    df["column"] = df["measure"] + "_" + df["estimate_type"] + "Prev"
+    return df.pivot(index=["StateAbbr", "CountyName", "CountyFIPS", "TotalPopulation"],
+                    columns="column",
+                    values="prevalence").reset_index()
+
+    return df
 
 def get_states():
-    df = pd.read_csv(DATA_PATH)
-    return sorted(df["StateAbbr"].dropna().unique().tolist())
+    # no states until data downloaded
+    if not DB_PATH.is_file():
+        return []
+    connection = sqlite3.connect(DB_PATH)
+    rows = connection.execute("SELECT DISTINCT state FROM counties ORDER BY state").fetchall()
+    states = [row[0] for row in rows]
+    connection.close()
+    return states
 
 def get_counties(df):
     # make a sorted list of the county names for dropdown

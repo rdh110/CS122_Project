@@ -5,6 +5,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakura.css/css/sakura.css" type="text/css">
 </head>
 <body>
+    <p><a href="{{ url_for('data_page') }}">Back to Data Page</a></p>
+
+    {% if not states %}
+    <p>No data yet. Go to the <a href="{{ url_for('data_page') }}">Data Page</a> and click "Download CDC Data" first.</p>
+    {% endif %}
+
+
     <h2>Analysis Page</h2>
     <link rel="stylesheet" href=""
     <p>
@@ -64,6 +71,7 @@
         <br><br>
 
         <input type="submit" value="Submit">
+        <button type="button" onclick="window.location='{{ url_for('analysis_page') }}'">Reset</button>
     </form>
 
     {% if county %}
