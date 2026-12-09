@@ -28,7 +28,9 @@ cd CS122_Project
 
 2. Install the required packages:
     `pip install -r requirements.txt`
+    (on Mac: `pip3 install -r requirements.txt`)
 3. Start the app: `python app.py`
+   (on Mac: `python3 app.py`)
 4. Open the link shown in the terminal
 5. On the **Data Page**, click **Download CDC Data**. The data is not included in the repository, so this is needed once before the Analysis Page can work.
 6. Click **Go to the Analysis Page**, choose a state, county, health measure, and estimate type. Then, click **Submit** to view analysis results. Click **Reset** to clear your selections. 
@@ -47,9 +49,9 @@ cd CS122_Project
 
 ## Interface Plan
 
-We plan to make a two page Flask website. I will build the Data page so users can download the CSV, see when it was last downloaded, and browse county records. Ramjot will build the Analysis page so users can choose measures, see summaries, and make charts. We will connect both pages to the same SQLite database.
+We plan to make a two page Flask website. Huu Tinh built the Data page so users can download the CSV, see when it was last downloaded, how many counties are saved, and browse county records by state. Ramjot built the Analysis page so users can choose a state, county, and health measure, see summaries, and view charts. Both pages use the same SQLite database and link to eachother
 
-The website will have at least ten controls: a Download Data button, a Reload Saved Data button, a state dropdown, a county search box, a health measure dropdown, a crude or adjusted estimate selector, an Apply Filters button, a Reset Filters button, a chart type selector, a Compare Measures button, a Download Results button, and a Save Chart button. We will also include links between the two pages. If a selection has no usable data, the page will show a message explaining that.
+The Data page has a Download CDC button, a state dropdown, a Show Counties button, and a link to the Analysis page. The Analysis page hasa link back to the Data page, a state dropdown, a county dropdown, a health measrue dropdown, an actual or age-adjusted estimate selector, a Submit button, a Reset Button, a Download Results link for a ranked CSV, and a Download Chart link under each of the four charts. If no data has been downloaded, the Analysis page displays a message directing users to first go to the Data page.
 
 
 
@@ -78,5 +80,4 @@ I plan to use Matplotlib to make a county comparison chart, a histogram, and sca
 CDC PLACES: County Data (GIS Friendly Format), 2025 release
 https://catalog.data.gov/dataset/places-county-data-gis-friendly-format-2025-release-ddbcc
 
-This README describes our plan for the final project. The program has not been built yet.
 
