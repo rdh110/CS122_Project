@@ -14,11 +14,11 @@ def number_or_none(value):
     return float(value) if value else None
 
 
-def import_county_data():
+def import_county_data(csv_path=CSV_PATH, *, keep_download=False):
     counties = []
     estimates = []
 
-    with CSV_PATH.open(encoding="utf-8-sig", newline="") as file:
+    with csv_path.open(encoding="utf-8-sig", newline="") as file:
         for row in csv.DictReader(file):
             fips = row["CountyFIPS"].strip().zfill(5)
             if len(fips) != 5 or not row["CountyFIPS"].strip().isdigit():
@@ -42,6 +42,7 @@ def import_county_data():
     try:
         connection.execute("PRAGMA foreign_keys = ON")
         with connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS counties (
                     county_fips TEXT PRIMARY KEY,
@@ -66,6 +67,8 @@ def import_county_data():
             connection.executemany(
                 "INSERT INTO estimates VALUES (?, ?, ?, ?, ?)", estimates
             )
+            if keep_download:
+                csv_path.replace(CSV_PATH)
     finally:
         connection.close()
 

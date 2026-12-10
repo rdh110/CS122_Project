@@ -9,6 +9,9 @@
     <h1>County Health Explorer</h1>
     <h2>Data Page</h2>
     <p>Explore county health estimates from the CDC PLACES dataset.</p>
+    {% if not states %}
+        <p>Click Download CDC Data to set up the county database.</p>
+    {% endif %}    
     <form method="post" action="/">
     <button type="submit">Download CDC Data</button>
 </form>
@@ -34,7 +37,11 @@
                 </option>
             {% endfor %}
         </select>
+        <label for="county_query">County name (optional)</label>
+        <input type="search" id="county_query" name="county_query"
+                value="{{ county_query }}" placeholder="Example: Santa Clara">
         <button type="submit">Show Counties</button>
+        <a href="{{ url_for('data_page') }}">Reset filters</a>
     </form>
 {% endif %}
 
@@ -58,6 +65,8 @@
             {% endfor %}
         </tbody>
     </table>
+{% elif selected_state in states %}
+    <p>No counties match that search. Try a shorter name or clear the search field.</p>
 {% endif %}
 
     <p><a href="/analysis">Go to the Analysis Page</a></p>

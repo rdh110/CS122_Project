@@ -6,6 +6,8 @@ from urllib.request import urlopen
 import sqlite3
 from data_storage import CSV_PATH, DB_PATH, import_county_data
 from datetime import datetime
+import csv
+from tempfile import NamedTemporaryFile
 
 # import from analysis
 from analysis import (MEASURES, get_states, get_state_data, get_counties, summary_stats, county_summary,
@@ -26,7 +28,7 @@ def data_page():
 
     if request.method == "POST":
         url = "https://data.cdc.gov/api/views/i46a-9kgh/rows.csv?accessType=DOWNLOAD"
-        csv_path = Path(app.root_path) / "data" / "Places_County_Data.csv"
+        temp_path = None
 
         try:
             with urlopen(url, timeout=30) as response:
@@ -34,20 +36,26 @@ def data_page():
                 if response.headers.get_content_type() != "text/csv" or not csv_data:
                     raise ValueError("Expected a CSV from the CDC.")
 
-            csv_path.parent.mkdir(parents=True, exist_ok=True)
-            temp_path = csv_path.with_suffix(".tmp")
-            temp_path.write_bytes(csv_data)
-            temp_path.replace(csv_path)
-            count = import_county_data()
+            CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+            with NamedTemporaryFile(dir=CSV_PATH.parent, delete=False) as temp_file:
+                temp_path = Path(temp_file.name)
+                temp_file.write(csv_data)
+
+            count = import_county_data(temp_path, keep_download=True)
             message = f"CDC data downloaded. Saved {count:,} counties to SQLite."
-        except (OSError, ValueError, KeyError, sqlite3.Error) as error:
+        except (OSError, ValueError, KeyError, AttributeError, csv.Error, sqlite3.Error) as error:
             app.logger.warning("CDC data update failed: %s", error)
             message = "Could not complete the CDC data update. Check the terminal for details."
-
+        finally:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+                
     saved_count = None
     states = []
     counties = []
     selected_state = request.args.get("state", "")
+    county_query = request.args.get("county_query", "").strip()
 
     if DB_PATH.is_file():
         connection = sqlite3.connect(DB_PATH)
@@ -70,9 +78,10 @@ def data_page():
                     SELECT county_name, county_fips, population
                     FROM counties
                     WHERE state = ?
+                        AND instr(lower(county_name), lower(?)) > 0
                     ORDER BY county_name
                     """,
-                    (selected_state,),
+                    (selected_state, county_query),
                 ).fetchall()
         finally:
             connection.close()
@@ -90,6 +99,7 @@ def data_page():
         states=states,
         selected_state=selected_state,
         counties=counties,
+        county_query=county_query,
     )
 
 # define a route to the analysis page
@@ -102,10 +112,11 @@ def analysis_page():
     estimate = request.args.get('estimate', 'CrudePrev')
 
     # get the counties for selected state
-    if state:
+    states = get_states()
+    if state in states:
         counties = get_counties(get_state_data(state))
     else:
-        counties = [] 
+        counties = []
 
     # clear county if not in chosen state
     if county not in counties:
@@ -143,7 +154,7 @@ def analysis_page():
 
     # pass the list of measures and choice to the page
     return render_template('analysis.html',
-                            states = get_states(),
+                            states=states,
                             counties=counties,
                             measures=list(MEASURES),
                             state= state,

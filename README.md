@@ -20,20 +20,27 @@ Project Description:
 Our project will use the CDC PLACES county dataset to compare health estimates across counties. We will focus on five measures: obesity, diabetes, physical inactivity, depression, and short sleep. Users will be able to choose a state and health measure, and the website shows how that county compares to the rest of its state. The program will download the data from the CDC, saves it ina local SQLite database, and creates charts. We will explain missing values and avoid treating county comparisons as proof of cause and effect.
 
 ## How to Run
-1. Clone the repository:
-```bash
-git clone https://github.com/rdh110/CS122_Project.git
-cd CS122_Project
-```
 
-2. Install the required packages:
-    `pip install -r requirements.txt`
-    (on Mac: `pip3 install -r requirements.txt`)
-3. Start the app: `python app.py`
-   (on Mac: `python3 app.py`)
-4. Open the link shown in the terminal
-5. On the **Data Page**, click **Download CDC Data**. The data is not included in the repository, so this is needed once before the Analysis Page can work.
-6. Click **Go to the Analysis Page**, choose a state, county, health measure, and estimate type. Then, click **Submit** to view analysis results. Click **Reset** to clear your selections. 
+1. Clone the repository and open its folder:
+
+   ```bash
+   git clone https://github.com/rdh110/CS122_Project.git
+   cd CS122_Project
+   ```
+
+2. On Windows, install the dependencies and start the app:
+
+   ```powershell
+   py -m pip install -r requirements.txt
+   py app.py
+   ```
+
+   On macOS or Linux, use `python3` in place of `py` in both commands.
+
+3. Open http://127.0.0.1:5000/ in your browser.
+4. On your first visit, click **Download CDC Data**. This requires internet access and creates the local SQLite database. Wait for the saved county count to appear.
+5. To browse counties, choose a state and click **Show Counties**. You can also enter part of a county name or click **Reset filters** to start over.
+6. Open the **Analysis Page**. Choose a state, county, health measure, and estimate type, then click **Submit**.
 
 ## Project Outline/Plan
 
@@ -74,6 +81,12 @@ I plan to use SciPy to calculate the correlation and p-value between depression 
 
 I plan to use Matplotlib to make a county comparison chart, a histogram, and scatterplots with the user's county marked on each chart. Related scatterplots, such as depression vs obesity, depression vs physical inactivity, and short sleep vs depression, will be shown side by side so users can see whether the measures have any patterns. Each chart will be labeled with the measure, type of estimate, and number of counties included and excluded. I will treat the results as county level patterns, not as proof of cause and effect.
 
+## Future Improvements
+
+- Store multiple CDC PLACES releases so users can compare county estimates over time. Track the release year and measure definitions so comparisons use consistent data.
+- Add database indexes for state, county, and health measure, and load county results one page at a time. This would keep browsing responsive as the database grows.
+- Automate CDC updates and validate each download before publishing it to the app. Keep the last successful release available if a download or import fails.
+- Cache repeated analysis queries and give each chart its own filename so multiple users can explore different counties without overwriting each other's charts.
 
 ## Data Source
 
